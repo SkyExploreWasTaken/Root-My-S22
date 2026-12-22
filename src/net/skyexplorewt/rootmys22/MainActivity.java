@@ -1683,8 +1683,10 @@ public class MainActivity extends Activity {
                 try { startActivity(intent); return; } catch (ActivityNotFoundException ignored) { }
             }
         }
-        showSheet("Manager not found", "Install your matching KernelSU Manager APK first, "
-                + "then return here.", "OK", null, null, null);
+        showSheet("Manager not found", "Install your matching KernelSU-Next Manager APK first, "
+                + "then return here.",
+                "Download & Install Manager", () -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(KernelSetup.MANAGER_URL))),
+                "Later", null);
     }
 
     private void runExploit() {
