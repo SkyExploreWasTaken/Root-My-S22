@@ -1949,20 +1949,9 @@ public class MainActivity extends Activity {
     }
 
     private void loadChangelog() {
-        job("Loading changelog…", () -> {
-            StringBuilder output = new StringBuilder();
-            for (String repo : new String[]{"SkyExploreWasTaken/S22-Updater", Compatibility.getExploitSource().repo, "SkyExploreWasTaken/KernelSU-Next-S22"}) {
-                output.append(repo).append("\n\n");
-                try {
-                    JSONArray commits = new JSONArray(Network.text("https://api.github.com/repos/" + repo + "/commits?per_page=5"));
-                    for (int i = 0; i < commits.length(); i++) {
-                        JSONObject c = commits.getJSONObject(i);
-                        output.append("• ").append(c.getJSONObject("commit").getString("message").split("\n", 2)[0]).append("\n");
-                    }
-                } catch (Exception e) { output.append("Unavailable: ").append(e.getMessage()).append("\n"); }
-                output.append("\n");
-            }
-            post(() -> { changelog.setText(output.toString()); status.setText("Changelog refreshed"); });
+        post(() -> {
+            if (changelog != null) changelog.setText("Changelog fetcher disabled in Root My S22.");
+            if (status != null) status.setText("Offline mode");
         });
     }
 
