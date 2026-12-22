@@ -1951,7 +1951,7 @@ public class MainActivity extends Activity {
     private void loadChangelog() {
         job("Loading changelog…", () -> {
             StringBuilder output = new StringBuilder();
-            for (String repo : new String[]{"Bodo121/S22-Updater", "Bodo121/IONSTACK-S22", "Bodo121/KSU-S22"}) {
+            for (String repo : new String[]{"SkyExploreWasTaken/S22-Updater", Compatibility.getExploitSource().repo, "SkyExploreWasTaken/KernelSU-Next-S22"}) {
                 output.append(repo).append("\n\n");
                 try {
                     JSONArray commits = new JSONArray(Network.text("https://api.github.com/repos/" + repo + "/commits?per_page=5"));

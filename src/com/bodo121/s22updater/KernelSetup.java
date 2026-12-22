@@ -5,9 +5,9 @@ import java.io.*;
 /** Exact v5.0 module, helper-first loading; explicit post-condition verification. */
 final class KernelSetup {
     static final String RELEASE = "5.10.237-android12-9-31999025-abS901BXXSNGZD7";
-    static final String URL = "https://raw.githubusercontent.com/Bodo121/KSU-S22/main/kernelsu-r0s-S901BXXSNGZD7-kdp.ko";
-    static final String SHA = "bab4be3cbb4fe3eac47f71852a8980c226a004a85e4ebc146971576277a9b97d";
-    static final long SIZE = 432728;
+    static final String URL = "https://raw.githubusercontent.com/SkyExploreWasTaken/KernelSU-Next-S22/main/kernelsu-v3.4.2-r0s-S901BXXSNGZD7-kdp.ko";
+    static final String SHA = "69bbf29f88093321dfba788b6dc322e845286b97d247593dd7e5d27949f2e124";
+    static final long SIZE = 754064;
     static final String DEVICE_MODULE = "/data/local/tmp/kernelsu.ko";
     static final String PROBE = "if [ -d /sys/module/kernelsu ]; then echo S22_KSU_PRESENT; "
             + "elif [ -r /proc/modules ]; then "

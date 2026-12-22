@@ -7,12 +7,41 @@ final class Compatibility {
     static final String TARGET = "r0s-S901BXXSNGZD7";
     static final String FIRMWARE = "S901BXXSNGZD7";
     static final String KERNEL = "5.10.237-android12-9-31999025-abS901BXXSNGZD7";
+    enum ExploitSource {
+        BODO121("Bodo121/IONSTACK-S22",
+                "https://raw.githubusercontent.com/Bodo121/IONSTACK-S22/main/artifacts/r0s-S901BXXSNGZD7/cve-2026-43499-app.so",
+                "https://raw.githubusercontent.com/Bodo121/IONSTACK-S22/main/artifacts/r0s-S901BXXSNGZD7/cve-2026-43499-root"),
+        SARABPAL_DEV("sarabpal-dev/IonStack-S22U",
+                "https://raw.githubusercontent.com/sarabpal-dev/IonStack-S22U/main/artifacts/r0s-S901BXXSNGZD7/cve-2026-43499-app.so",
+                "https://raw.githubusercontent.com/sarabpal-dev/IonStack-S22U/main/artifacts/r0s-S901BXXSNGZD7/cve-2026-43499-root");
+
+        final String repo;
+        final String exploitUrl;
+        final String helperUrl;
+
+        ExploitSource(String repo, String exploitUrl, String helperUrl) {
+            this.repo = repo;
+            this.exploitUrl = exploitUrl;
+            this.helperUrl = helperUrl;
+        }
+    }
+
+    private static volatile ExploitSource selectedSource = ExploitSource.BODO121;
+
+    static ExploitSource getExploitSource() { return selectedSource; }
+    static void setExploitSource(ExploitSource source) {
+        selectedSource = (source == null) ? ExploitSource.BODO121 : source;
+    }
+
     static final String EXPLOIT_URL = "https://raw.githubusercontent.com/Bodo121/IONSTACK-S22/main/artifacts/r0s-S901BXXSNGZD7/cve-2026-43499-app.so";
     static final long EXPLOIT_SIZE = 1761728;
     static final String EXPLOIT_SHA = "290edd6f18b468030dcbe73e5b0541c7c3aa6a3ace8670d3aba1935179f99bd8";
     static final String HELPER_URL = "https://raw.githubusercontent.com/Bodo121/IONSTACK-S22/main/artifacts/r0s-S901BXXSNGZD7/cve-2026-43499-root";
     static final long HELPER_SIZE = 13960;
     static final String HELPER_SHA = "f28e778ac47a38826ccdfed8d49aaf40670a4af74ef10ac512414f844f9bdd6e";
+
+    static String activeExploitUrl() { return selectedSource.exploitUrl; }
+    static String activeHelperUrl() { return selectedSource.helperUrl; }
     static boolean supported(String manufacturer, String model, String firmware, String kernel, String abi) {
         return "samsung".equalsIgnoreCase(manufacturer) && "SM-S901B".equals(model)
                 && FIRMWARE.equals(firmware) && KERNEL.equals(kernel) && "arm64-v8a".equals(abi);
