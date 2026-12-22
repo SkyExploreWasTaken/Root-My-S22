@@ -1,4 +1,4 @@
-package com.skyexplore.rootmys22;
+package net.skyexplorewt.rootmys22;
 
 import android.app.Activity;
 import android.content.Context;

@@ -31,7 +31,7 @@ signing key, future releases update normally.
 
 | Item | Value |
 | --- | --- |
-| Package | `com.skyexplore.rootmys22` |
+| Package | `net.skyexplorewt.rootmys22` |
 | Release cert SHA-256 (v2) | `6ba56772f7e69a226a983f8d06849602caae2c3d58a22717b35ccc6ff39712b7` |
 | Keystore | `release.keystore` (git-ignored, backed up in GitHub Actions secrets) |
 

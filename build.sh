@@ -11,7 +11,7 @@
 # Optional local-only signing ledger (git-ignored):
 #   SIGNATURE_LOG (default: .signature-log)
 #
-# The applicationId is frozen: com.skyexplore.rootmys22. Every release must use
+# The applicationId is frozen: net.skyexplorewt.rootmys22. Every release must use
 # the same package name and the same release key (v2, see README),
 # or Android blocks updates.
 set -euo pipefail
@@ -34,7 +34,7 @@ VENDOR="$OUT/vendor"
 VERSION_NAME="$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' "$HERE/AndroidManifest.xml" | head -n 1)"
 [ -n "$VERSION_NAME" ] || fail "cannot read versionName from manifest"
 PKG_NAME="$(sed -n 's/.* package="\([^"]*\)".*/\1/p' "$HERE/AndroidManifest.xml" | head -n 1)"
-[ "$PKG_NAME" = "com.skyexplore.rootmys22" ] \
+[ "$PKG_NAME" = "net.skyexplorewt.rootmys22" ] \
   || fail "package name is frozen (found '$PKG_NAME'); changing it breaks updates"
 APK_BASENAME="Root-My-S22-v${VERSION_NAME}"
 

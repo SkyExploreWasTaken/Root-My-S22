@@ -1,4 +1,4 @@
-package com.skyexplore.rootmys22;
+package net.skyexplorewt.rootmys22;
 
 import android.app.Activity;
 import android.app.Dialog;
@@ -788,7 +788,7 @@ public class MainActivity extends Activity {
         text(options, "When enabled, a successful root check also loads the matching module. It skips a module already loaded.", 13, muted, false);
         LinearLayout about = card(pages[2], "ABOUT THIS BUILD");
         text(about, "Root My S22 " + AppUpdate.installedName(this), 20, ink, true);
-        TextView identity = text(about, "com.skyexplore.rootmys22", 13, muted, false);
+        TextView identity = text(about, "net.skyexplorewt.rootmys22", 13, muted, false);
         identity.setTextIsSelectable(true);
         text(about, "System light/dark theme • Android 9+\nDownloads stay local until staged. Root is volatile: reboot clears it.", 14, muted, false);
     }

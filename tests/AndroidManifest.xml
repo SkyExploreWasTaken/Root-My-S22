@@ -1,5 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.skyexplore.rootmys22.tests">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="net.skyexplorewt.rootmys22.tests">
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="34" />
     <application android:label="S22 smoke tests" />
-    <instrumentation android:name=".SmokeTest" android:targetPackage="com.skyexplore.rootmys22" />
+    <instrumentation android:name=".SmokeTest" android:targetPackage="net.skyexplorewt.rootmys22" />
 </manifest>

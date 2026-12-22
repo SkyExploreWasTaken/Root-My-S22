@@ -1,6 +1,6 @@
-package com.skyexplore.rootmys22;
+package net.skyexplorewt.rootmys22;
 
-import static com.skyexplore.rootmys22.KernelSuController.*;
+import static net.skyexplorewt.rootmys22.KernelSuController.*;
 
 public final class VerdictTest {
     static void check(boolean ok, String name) {

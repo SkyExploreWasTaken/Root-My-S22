@@ -1,4 +1,4 @@
-package com.skyexplore.rootmys22;
+package net.skyexplorewt.rootmys22;
 
 /** Module installation and per-app authorization are independent. No Android dependencies. */
 final class KernelSuController {

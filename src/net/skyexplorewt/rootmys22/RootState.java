@@ -1,4 +1,4 @@
-package com.skyexplore.rootmys22;
+package net.skyexplorewt.rootmys22;
 
 /** Observations, not preferences, determine current privileges. */
 final class RootState {

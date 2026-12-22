@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.skyexplore.rootmys22"
+    package="net.skyexplorewt.rootmys22"
     android:versionCode="23"
     android:versionName="6.2.5">
 
@@ -27,12 +27,12 @@
             android:value="true" />
         <provider
             android:name=".ApkProvider"
-            android:authorities="com.skyexplore.rootmys22.updates"
+            android:authorities="net.skyexplorewt.rootmys22.updates"
             android:exported="false"
             android:grantUriPermissions="true" />
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
-            android:authorities="com.skyexplore.rootmys22.shizuku"
+            android:authorities="net.skyexplorewt.rootmys22.shizuku"
             android:enabled="true"
             android:exported="true"
             android:multiprocess="false"

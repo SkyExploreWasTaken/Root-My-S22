@@ -1,4 +1,4 @@
-package com.skyexplore.rootmys22;
+package net.skyexplorewt.rootmys22;
 
 import android.content.ContentProvider;
 import android.content.ContentValues;
