@@ -1,4 +1,4 @@
-package com.bodo121.s22updater;
+package com.skyexplore.rootmys22;
 
 import android.app.Activity;
 import android.app.Dialog;
@@ -103,7 +103,7 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        preferences = getSharedPreferences("s22updater", MODE_PRIVATE);
+        preferences = getSharedPreferences("rootmys22", MODE_PRIVATE);
         if (state != null && state.containsKey("export_file"))
             exportFile = new File(getFilesDir(), state.getString("export_file"));
         boolean systemDark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
@@ -127,7 +127,7 @@ public class MainActivity extends Activity {
         markParams.rightMargin = dp(12);
         header.addView(mark, markParams);
         LinearLayout title = column();
-        text(title, "S22 Updater", 18, ink, true);
+        text(title, "Root My S22", 18, ink, true);
         TextView subtitle = text(title, "Control Center", 10, muted, false);
         subtitle.setTypeface(Typeface.MONOSPACE);
         subtitle.setLetterSpacing(0.08f);
@@ -729,7 +729,7 @@ public class MainActivity extends Activity {
         }
         appearance.addView(themeRow, spaced());
         LinearLayout updater = card(pages[2], "APP UPDATES");
-        appUpdateStatus = text(updater, "S22 Updater " + AppUpdate.installedName(this)
+        appUpdateStatus = text(updater, "Root My S22 " + AppUpdate.installedName(this)
                 + " — app update status unknown", 14, muted, false);
         installPermStatus = text(updater, "", 13, muted, false);
         action(updater, "Allow app installs", () -> {
@@ -787,8 +787,8 @@ public class MainActivity extends Activity {
         options.addView(advanced, new LinearLayout.LayoutParams(-1, -2));
         text(options, "When enabled, a successful root check also loads the matching module. It skips a module already loaded.", 13, muted, false);
         LinearLayout about = card(pages[2], "ABOUT THIS BUILD");
-        text(about, "S22 Updater " + AppUpdate.installedName(this), 20, ink, true);
-        TextView identity = text(about, "com.bodo121.s22updater", 13, muted, false);
+        text(about, "Root My S22 " + AppUpdate.installedName(this), 20, ink, true);
+        TextView identity = text(about, "com.skyexplore.rootmys22", 13, muted, false);
         identity.setTextIsSelectable(true);
         text(about, "System light/dark theme • Android 9+\nDownloads stay local until staged. Root is volatile: reboot clears it.", 14, muted, false);
     }
@@ -987,7 +987,7 @@ public class MainActivity extends Activity {
             }
             Intent intent = new Intent(Intent.ACTION_SEND);
             intent.setType("text/plain");
-            intent.putExtra(Intent.EXTRA_SUBJECT, "S22 Updater diagnostics");
+            intent.putExtra(Intent.EXTRA_SUBJECT, "Root My S22 diagnostics");
             intent.putExtra(Intent.EXTRA_STREAM, ApkProvider.diagnosticsUri(this, file));
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivity(Intent.createChooser(intent, "Share diagnostics"));
@@ -997,7 +997,7 @@ public class MainActivity extends Activity {
     }
 
     private String diagnosticsText() {
-        return "S22 Updater diagnostics\n"
+        return "Root My S22 diagnostics\n"
                 + "Timestamp: " + new Date() + "\n"
                 + "Version: " + AppUpdate.installedName(this) + "\n"
                 + (deviceSnapshot == null ? "Device: " + Build.MANUFACTURER + " " + Build.MODEL
@@ -1018,7 +1018,7 @@ public class MainActivity extends Activity {
                 + "\nFirmware: " + (deviceSnapshot == null ? Build.DISPLAY : deviceSnapshot.firmware)
                 + "\nKernel: " + (deviceSnapshot == null ? "unknown" : deviceSnapshot.kernel)
                 + "\nSecurity patch: " + Build.VERSION.SECURITY_PATCH + "\n\n"
-                + "### S22-Updater\nVersion: " + AppUpdate.installedName(this)
+                + "### Root-My-S22\nVersion: " + AppUpdate.installedName(this)
                 + "\nWorkflow state:\n" + workflow.report() + "\n\n"
                 + "### Temporary root\nState: " + (exploitRooted ? "active" : "not active")
                 + "\nExploit result: " + (rooted() ? "verified" : "not verified")
@@ -1030,7 +1030,7 @@ public class MainActivity extends Activity {
                 + "\nsu authorization: " + (ksuWorking ? "uid 0" : ksuLoaded ? "pending" : "not applicable")
                 + "\n\n### Error\nMessage: " + status.getText() + "\nException: \n\n### Notes\n";
         ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-        clipboard.setPrimaryClip(ClipData.newPlainText("S22 Updater issue report", template));
+        clipboard.setPrimaryClip(ClipData.newPlainText("Root My S22 issue report", template));
         Toast.makeText(this, "Issue report copied", Toast.LENGTH_SHORT).show();
     }
 
@@ -1511,7 +1511,7 @@ public class MainActivity extends Activity {
                     showSheet("Shizuku not connected", "Shizuku Manager is installed, but "
                             + "this app did not receive Shizuku's binder after waiting. Open "
                     + "Shizuku, confirm the service says Running, then return here. If "
-                            + "S22 Updater is not listed in Shizuku's Apps screen, install the "
+                            + "Root My S22 is not listed in Shizuku's Apps screen, install the "
                             + "current build fresh so the provider permission is registered.",
                             "Open Shizuku", this::openShizuku, "Diagnose", this::diagnoseShizuku);
                 });
@@ -1609,7 +1609,7 @@ public class MainActivity extends Activity {
                 saveStatus(message);
                 log("[KSU] " + message + "\n[SU]\n" + su.diagnostic());
                 if (!ksuWorking) showSheet("KernelSU permission needed",
-                        "KernelSU is loaded successfully, but S22-Updater has not been granted root permission yet.",
+                        "KernelSU is loaded successfully, but Root-My-S22 has not been granted root permission yet.",
                         "Open KernelSU Manager", this::openManager, "Retry root check", this::checkRoot);
                 updateFlow();
             });
@@ -1810,7 +1810,7 @@ public class MainActivity extends Activity {
             if (info.versionCode <= installed || installed == 0) {
                 final String current = AppUpdate.installedName(this);
                 post(() -> {
-                    appUpdateStatus.setText("S22 Updater " + current + " is up to date");
+                    appUpdateStatus.setText("Root My S22 " + current + " is up to date");
                     status.setText("App is up to date");
                     log("App update check: installed=" + installed + " latest=" + info.versionCode);
                 });
@@ -1818,10 +1818,10 @@ public class MainActivity extends Activity {
             }
             if (!AppUpdate.canRequestPackageInstalls(this)) {
                 post(() -> {
-                    appUpdateStatus.setText("S22 Updater " + info.versionName
+                    appUpdateStatus.setText("Root My S22 " + info.versionName
                             + " available — install permission missing");
                     refreshInstallPermission();
-                    showSheet("Allow app installs", "S22 Updater " + info.versionName
+                    showSheet("Allow app installs", "Root My S22 " + info.versionName
                             + " is available, but Android blocks this app from installing "
                             + "APKs right now. Enable 'Allow from this source' first — "
                             + "nothing was downloaded yet.",
@@ -1831,7 +1831,7 @@ public class MainActivity extends Activity {
                 return;
             }
             post(() -> {
-                appUpdateStatus.setText("S22 Updater " + info.versionName + " available");
+                appUpdateStatus.setText("Root My S22 " + info.versionName + " available");
                 status.setText("Downloading app update…");
                 saveStatus("Downloading app update…");
                 log("App update " + info.tag + " found, downloading " + info.apkName);
@@ -1862,7 +1862,7 @@ public class MainActivity extends Activity {
 
     private void showUpdateInstall(final AppUpdate.Info info, final File apk,
                                    AppUpdate.SignatureReport signature) {
-        String body = "S22 Updater " + info.versionName + " is downloaded and verified.\n\n"
+        String body = "Root My S22 " + info.versionName + " is downloaded and verified.\n\n"
                 + "Package: " + getPackageName() + "\n"
                 + "Signer: " + shortCert(signature.updateCert) + "\n\n"
                 + "Android will ask you to confirm the install.";
@@ -1897,7 +1897,7 @@ public class MainActivity extends Activity {
                 + "signing-key change.\n\n"
                 + "Installed signer: " + shortCert(signature.installedCert) + "\n"
                 + "Update signer: " + shortCert(signature.updateCert) + "\n\n"
-                + "Uninstall S22 Updater below, then install the current release "
+                + "Uninstall Root My S22 below, then install the current release "
                 + "fresh. Builds signed by the same key after that update normally.";
         showSheet("Package conflict", body, "Uninstall old app", this::openUninstall,
                 "Open releases", () -> AppUpdate.openReleases(MainActivity.this));

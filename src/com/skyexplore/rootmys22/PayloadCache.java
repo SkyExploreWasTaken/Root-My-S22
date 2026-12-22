@@ -1,4 +1,4 @@
-package com.bodo121.s22updater;
+package com.skyexplore.rootmys22;
 
 import java.io.*;
 

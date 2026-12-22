@@ -1,6 +1,6 @@
-package com.bodo121.s22updater;
+package com.skyexplore.rootmys22;
 
-import static com.bodo121.s22updater.KernelSuController.*;
+import static com.skyexplore.rootmys22.KernelSuController.*;
 
 public final class VerdictTest {
     static void check(boolean ok, String name) {

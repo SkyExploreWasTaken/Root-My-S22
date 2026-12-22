@@ -1,6 +1,6 @@
 name: Release Build
 
-# Publishes S22-Updater releases that the app's own "Check for app updates"
+# Publishes Root-My-S22 releases that the app's own "Check for app updates"
 # installs. Push a tag like v4.0 (must match android:versionName), or run
 # manually and let the workflow create the tag from the manifest.
 #
@@ -178,8 +178,8 @@ jobs:
           printf '%s\n' "$CERT_REPORT" | grep -qi "$EXPECTED_CERT" \
             || { echo "RN APK signer does not match expected release certificate" >&2; exit 1; }
           VERSION_NAME="$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml | head -n 1)"
-          rm -f out/S22-Updater-v*.apk
-          cp "$RN_APK" "out/S22-Updater-v$VERSION_NAME.apk"
+          rm -f out/Root-My-S22-v*.apk
+          cp "$RN_APK" "out/Root-My-S22-v$VERSION_NAME.apk"
 
       - name: Generate release files
         shell: bash
@@ -192,7 +192,7 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          APK=(out/S22-Updater-v*.apk)
+          APK=(out/Root-My-S22-v*.apk)
           [ "${#APK[@]}" -eq 1 ] || { echo "expected one APK in out/" >&2; exit 1; }
           APK_NAME="$(basename "${APK[0]}")"
           (cd out && sha256sum "$APK_NAME" > SHA256SUMS)
@@ -203,7 +203,7 @@ jobs:
             "versionName": "$VERSION_NAME",
             "tag": "$TAG_NAME",
             "apk": "$APK_NAME",
-            "apkUrl": "https://github.com/Bodo121/S22-Updater/releases/download/$TAG_NAME/$APK_NAME",
+            "apkUrl": "https://github.com/SkyExploreWasTaken/Root-My-S22/releases/download/$TAG_NAME/$APK_NAME",
             "sha256": "$SHA"
           }
           EOF
@@ -238,9 +238,9 @@ jobs:
               --title "Release $TAG_NAME" \
               --notes-file release-notes.md \
               --latest
-            gh release upload "$TAG_NAME" out/S22-Updater-v*.apk out/SHA256SUMS out/app-update.json --clobber
+            gh release upload "$TAG_NAME" out/Root-My-S22-v*.apk out/SHA256SUMS out/app-update.json --clobber
           else
-            gh release create "$TAG_NAME" out/S22-Updater-v*.apk out/SHA256SUMS out/app-update.json \
+            gh release create "$TAG_NAME" out/Root-My-S22-v*.apk out/SHA256SUMS out/app-update.json \
               --title "Release $TAG_NAME" \
               --notes-file release-notes.md \
               --latest

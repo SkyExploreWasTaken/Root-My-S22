@@ -1,4 +1,4 @@
-# S22 Updater 6.2.5
+# Root My S22 6.2.5
 
 A clean control center for the personal IONSTACK-S22 / KernelSU phone project.
 The app keeps the one-button root/update flow and persists progress across app
@@ -7,11 +7,11 @@ restarts within the same Android boot.
 ## Download And Install
 
 Get the current APK, `SHA256SUMS`, and `app-update.json` from
-[Releases](https://github.com/Bodo121/S22-Updater/releases/latest):
+[Releases](https://github.com/SkyExploreWasTaken/Root-My-S22/releases/latest):
 
 ```sh
 sha256sum -c SHA256SUMS
-adb install -r S22-Updater-v6.2.5.apk
+adb install -r Root-My-S22-v6.2.5.apk
 ```
 
 Android 9 or later is required.
@@ -31,7 +31,7 @@ signing key, future releases update normally.
 
 | Item | Value |
 | --- | --- |
-| Package | `com.bodo121.s22updater` |
+| Package | `com.skyexplore.rootmys22` |
 | Release cert SHA-256 (v2) | `6ba56772f7e69a226a983f8d06849602caae2c3d58a22717b35ccc6ff39712b7` |
 | Keystore | `release.keystore` (git-ignored, backed up in GitHub Actions secrets) |
 
@@ -86,7 +86,7 @@ KernelSU loading is exact-build gated for `SM-S901B / S901BXXSNGZD7`. `insmod`
 command output is diagnostic only: empty stdout is normal. The app checks module
 presence before loading, skips duplicate `insmod`, runs the v5.0 helper-first
 loader if needed, polls `/sys/module/kernelsu` or `/proc/modules`, then tests
-whether S22-Updater itself has `su` uid 0. Module-loaded and app-authorized are
+whether Root-My-S22 itself has `su` uid 0. Module-loaded and app-authorized are
 separate states.
 
 The exploit is volatile: reboot clears root and the loaded module.

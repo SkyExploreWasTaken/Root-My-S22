@@ -1,4 +1,4 @@
-package com.bodo121.s22updater;
+package com.skyexplore.rootmys22;
 
 import android.app.Activity;
 import android.content.Context;
@@ -20,7 +20,7 @@ import java.util.Set;
 
 /** Self-update check against this app's own GitHub releases. */
 final class AppUpdate {
-    static final String REPO = "SkyExploreWasTaken/S22-Updater";
+    static final String REPO = "SkyExploreWasTaken/Root-My-S22";
     static final String LATEST_API =
             "https://api.github.com/repos/" + REPO + "/releases/latest";
     static final String RELEASES_PAGE = "https://github.com/" + REPO + "/releases/latest";

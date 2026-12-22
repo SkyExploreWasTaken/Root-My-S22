@@ -1,4 +1,4 @@
-package com.bodo121.s22updater;
+package com.skyexplore.rootmys22;
 
 import java.io.*;
 import java.net.*;
@@ -21,7 +21,7 @@ final class Network {
             c.setConnectTimeout(15000);
             c.setReadTimeout(20000);
             c.setInstanceFollowRedirects(false);
-            c.setRequestProperty("User-Agent", "S22-Updater/6.2.5");
+            c.setRequestProperty("User-Agent", "Root-My-S22/6.2.5");
             try {
                 int code = c.getResponseCode();
                 if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {

@@ -1,4 +1,4 @@
-package com.bodo121.s22updater.tests;
+package com.skyexplore.rootmys22.tests;
 
 import android.app.*;
 import android.content.Intent;
@@ -46,13 +46,13 @@ public final class SmokeTest extends Instrumentation {
     @Override public void onStart() {
         Bundle result = new Bundle();
         try {
-            Intent intent = new Intent().setClassName("com.bodo121.s22updater", "com.bodo121.s22updater.MainActivity")
+            Intent intent = new Intent().setClassName("com.skyexplore.rootmys22", "com.skyexplore.rootmys22.MainActivity")
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             Activity activity = startActivitySync(intent);
             waitForIdleSync();
             SystemClock.sleep(2000);
             runOnMainSync(() -> check(activity));
-            ActivityMonitor monitor = addMonitor("com.bodo121.s22updater.MainActivity", null, false);
+            ActivityMonitor monitor = addMonitor("com.skyexplore.rootmys22.MainActivity", null, false);
             runOnMainSync(activity::recreate);
             Activity recreated = waitForMonitorWithTimeout(monitor, 10000);
             removeMonitor(monitor);

@@ -1,4 +1,4 @@
-package com.bodo121.s22updater;
+package com.skyexplore.rootmys22;
 
 /** Module installation and per-app authorization are independent. No Android dependencies. */
 final class KernelSuController {

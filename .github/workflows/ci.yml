@@ -48,7 +48,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: s22-updater-ci
-          path: out/S22-Updater-v*.apk
+          name: root-my-s22-ci
+          path: out/Root-My-S22-v*.apk
           if-no-files-found: error
           retention-days: 14

@@ -1,5 +1,5 @@
 #!/bin/bash
-# build.sh — build S22-Updater APK without Android Studio/Gradle.
+# build.sh — build Root-My-S22 APK without Android Studio/Gradle.
 # Needs: JDK 17, Android build-tools (aapt/aapt2/d8/zipalign/apksigner),
 #        platform android.jar. Override via env:
 #   JAVA_HOME, BT (build-tools dir), PLATFORM (android.jar)
@@ -11,7 +11,7 @@
 # Optional local-only signing ledger (git-ignored):
 #   SIGNATURE_LOG (default: .signature-log)
 #
-# The applicationId is frozen: com.bodo121.s22updater. Every release must use
+# The applicationId is frozen: com.skyexplore.rootmys22. Every release must use
 # the same package name and the same release key (v2, see README),
 # or Android blocks updates.
 set -euo pipefail
@@ -34,9 +34,9 @@ VENDOR="$OUT/vendor"
 VERSION_NAME="$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' "$HERE/AndroidManifest.xml" | head -n 1)"
 [ -n "$VERSION_NAME" ] || fail "cannot read versionName from manifest"
 PKG_NAME="$(sed -n 's/.* package="\([^"]*\)".*/\1/p' "$HERE/AndroidManifest.xml" | head -n 1)"
-[ "$PKG_NAME" = "com.bodo121.s22updater" ] \
+[ "$PKG_NAME" = "com.skyexplore.rootmys22" ] \
   || fail "package name is frozen (found '$PKG_NAME'); changing it breaks updates"
-APK_BASENAME="S22-Updater-v${VERSION_NAME}"
+APK_BASENAME="Root-My-S22-v${VERSION_NAME}"
 
 rm -rf "$OUT"
 mkdir -p "$OUT/compiled_res" "$OUT/classes" "$OUT/dex" "$VENDOR" "$VENDOR/shizuku"

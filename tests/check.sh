@@ -7,12 +7,12 @@ BT="${BT:-$HOME/android-sdk/build-tools}"
 PLATFORM="${PLATFORM:-$HOME/android-sdk/android-34/android.jar}"
 OUT="$HERE/out/tests"
 mkdir -p "$OUT/host" "$OUT/classes" "$OUT/dex"
-javac -d "$OUT/host" "$HERE/src/com/bodo121/s22updater/Network.java" \
-    "$HERE/src/com/bodo121/s22updater/PayloadStore.java" \
-    "$HERE/src/com/bodo121/s22updater/PayloadCache.java" \
+javac -d "$OUT/host" "$HERE/src/com/skyexplore/rootmys22/Network.java" \
+    "$HERE/src/com/skyexplore/rootmys22/PayloadStore.java" \
+    "$HERE/src/com/skyexplore/rootmys22/PayloadCache.java" \
     "$HERE/tests/StoreTest.java" "$HERE/tests/PayloadCacheTest.java"
-java -cp "$OUT/host" com.bodo121.s22updater.StoreTest
-java -cp "$OUT/host" com.bodo121.s22updater.PayloadCacheTest
+java -cp "$OUT/host" com.skyexplore.rootmys22.StoreTest
+java -cp "$OUT/host" com.skyexplore.rootmys22.PayloadCacheTest
 # Functional KSU verdict mapping is mandatory. If this script is run from a
 # clean tree, bootstrap the vendor jars through build.sh instead of silently
 # skipping the verdict test.
@@ -22,18 +22,18 @@ if [ ! -f "$HERE/out/vendor/shizuku/api/classes.jar" ] \
   mkdir -p "$OUT/host" "$OUT/classes" "$OUT/dex"
 fi
 VCP="$PLATFORM:$HERE/out/vendor/shizuku/api/classes.jar:$HERE/out/vendor/shizuku/provider/classes.jar"
-javac -classpath "$VCP" -d "$OUT/host" "$HERE/src/com/bodo121/s22updater/CommandResult.java" \
-    "$HERE/src/com/bodo121/s22updater/CommandRunner.java" \
-    "$HERE/src/com/bodo121/s22updater/BootSessionStore.java" \
-    "$HERE/src/com/bodo121/s22updater/RootState.java" \
-    "$HERE/src/com/bodo121/s22updater/KernelSuController.java" \
-    "$HERE/src/com/bodo121/s22updater/RootWorkflowController.java" \
-    "$HERE/src/com/bodo121/s22updater/ExploitCompletion.java" \
+javac -classpath "$VCP" -d "$OUT/host" "$HERE/src/com/skyexplore/rootmys22/CommandResult.java" \
+    "$HERE/src/com/skyexplore/rootmys22/CommandRunner.java" \
+    "$HERE/src/com/skyexplore/rootmys22/BootSessionStore.java" \
+    "$HERE/src/com/skyexplore/rootmys22/RootState.java" \
+    "$HERE/src/com/skyexplore/rootmys22/KernelSuController.java" \
+    "$HERE/src/com/skyexplore/rootmys22/RootWorkflowController.java" \
+    "$HERE/src/com/skyexplore/rootmys22/ExploitCompletion.java" \
     "$HERE/tests/VerdictTest.java" "$HERE/tests/CommandTest.java" \
     "$HERE/tests/ExploitCompletionTest.java"
-java -cp "$VCP:$OUT/host" com.bodo121.s22updater.VerdictTest
-java -cp "$OUT/host" com.bodo121.s22updater.CommandTest
-java -cp "$OUT/host" com.bodo121.s22updater.ExploitCompletionTest
+java -cp "$VCP:$OUT/host" com.skyexplore.rootmys22.VerdictTest
+java -cp "$OUT/host" com.skyexplore.rootmys22.CommandTest
+java -cp "$OUT/host" com.skyexplore.rootmys22.ExploitCompletionTest
 javac --release 8 -classpath "$PLATFORM" -d "$OUT/classes" "$HERE/tests/SmokeTest.java"
 shopt -s globstar
 classes=("$OUT"/classes/**/*.class)
@@ -55,9 +55,9 @@ fi
 "$BT/apksigner" verify "$OUT/S22-SmokeTest.apk"
 if [[ "${1:-}" == "--device" ]]; then
     adb get-state
-    adb install -r "$HERE"/out/S22-Updater-v*.apk
+    adb install -r "$HERE"/out/Root-My-S22-v*.apk
     adb install -r "$OUT/S22-SmokeTest.apk"
-    result="$(adb shell am instrument -w com.bodo121.s22updater.tests/.SmokeTest)"
+    result="$(adb shell am instrument -w com.skyexplore.rootmys22.tests/.SmokeTest)"
     printf '%s\n' "$result"
     [[ "$result" == *"PASS: launch, status views, listeners, tabs, activity recreation"* ]]
 else

@@ -132,6 +132,6 @@
 - Package-conflict sheet offers one-tap uninstall for incompatible installs.
 
 ### Changed
-- Frozen app identity: package `com.bodo121.s22updater` is enforced by the
+- Frozen app identity: package `com.skyexplore.rootmys22` is enforced by the
   build, and `SIGN_EXPECTED_CERT_SHA256` fails a release built with the wrong
   key.
