@@ -1608,7 +1608,11 @@ public class MainActivity extends Activity {
                 kernelStatus.setText(message);
                 saveStatus(message);
                 log("[KSU] " + message + "\n[SU]\n" + su.diagnostic());
-                if (!ksuWorking) showSheet("KernelSU permission needed",
+                if (!KernelSetup.isManagerInstalled(getPackageManager())) showSheet("KernelSU Manager missing",
+                        "KernelSU LKM is loaded, but the matching KernelSU-Next Manager APK is not installed yet.",
+                        "Download & Install Manager", () -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(KernelSetup.MANAGER_URL))),
+                        "Later", this::updateFlow);
+                else if (!ksuWorking) showSheet("KernelSU permission needed",
                         "KernelSU is loaded successfully, but Root-My-S22 has not been granted root permission yet.",
                         "Open KernelSU Manager", this::openManager, "Retry root check", this::checkRoot);
                 updateFlow();
