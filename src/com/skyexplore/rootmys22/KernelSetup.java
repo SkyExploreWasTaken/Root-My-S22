@@ -25,7 +25,7 @@ final class KernelSetup {
      * Fetches the LKM into cacheDir if online, or falls back to the verified cached copy
      * when the network is unavailable. Does NOT prefetch the Manager APK.
      */
-    static File ensureCachedModule(File cacheDir, Log log) throws IOException {
+    static File ensureCachedModule(File cacheDir, Log log) throws Exception {
         File cached = cachedModule(cacheDir);
         File tmp = File.createTempFile("kernelsu-", ".ko.tmp", cacheDir);
         try {
@@ -36,14 +36,14 @@ final class KernelSetup {
             }
             if (log != null) log.line("[KSU] Updated cached LKM from release");
             return cached;
-        } catch (IOException netErr) {
+        } catch (Exception netErr) {
             tmp.delete();
             if (cached.exists()) {
                 try {
                     PayloadStore.verify(cached, SIZE, SHA);
                     if (log != null) log.line("[KSU] Network unavailable; using cached LKM");
                     return cached;
-                } catch (IOException verifyErr) {
+                } catch (Exception verifyErr) {
                     cached.delete();
                 }
             }
