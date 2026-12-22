@@ -915,7 +915,7 @@ public class MainActivity extends Activity {
         LinearLayout panel = column();
         panel.setBackground(shape(surface, 24));
         panel.setPadding(dp(20), dp(18), dp(20), dp(16));
-        TextView eyebrow = text(panel, "S22 UPDATER", 11, accent, true);
+        TextView eyebrow = text(panel, "ROOT MY S22", 11, accent, true);
         eyebrow.setLetterSpacing(0.08f);
         text(panel, title, 21, ink, true);
         TextView body = text(panel, message, 14, muted, false);
