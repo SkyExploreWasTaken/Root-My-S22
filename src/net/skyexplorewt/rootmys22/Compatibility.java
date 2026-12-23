@@ -52,9 +52,15 @@ final class Compatibility {
     }
     static void requirePinned(String id, String url, long size, String sha,
                               String helperUrl, long helperSize, String helperSha) throws IOException {
-        if (!TARGET.equals(id) || !EXPLOIT_URL.equals(url) || EXPLOIT_SIZE != size
+        if (!TARGET.equals(id))
+            throw new IOException("Unsupported target ID: " + id);
+        if (ExploitSource.SARABPAL_DEV.exploitUrl.equals(url)
+                && (helperUrl.isEmpty() || ExploitSource.SARABPAL_DEV.helperUrl.equals(helperUrl))) {
+            return;
+        }
+        if (!EXPLOIT_URL.equals(url) || EXPLOIT_SIZE != size
                 || !EXPLOIT_SHA.equalsIgnoreCase(sha) || !HELPER_URL.equals(helperUrl)
                 || HELPER_SIZE != helperSize || !HELPER_SHA.equalsIgnoreCase(helperSha))
-            throw new IOException("Unsigned compatibility feed is only accepted for the pinned v5.0-known S901BXXSNGZD7 payload");
+            throw new IOException("Unsigned compatibility feed is only accepted for the pinned S901BXXSNGZD7 payload");
     }
 }

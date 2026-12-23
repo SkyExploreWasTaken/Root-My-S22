@@ -173,8 +173,10 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        updateManager();
         pollShizuku();
         refreshInstallPermission();
+        updateFlow();
     }
 
     private void applyPalette(boolean dark) {
@@ -262,6 +264,10 @@ public class MainActivity extends Activity {
         deviceSupportedCached = boot && preferences.getBoolean("device_supported", false);
         deviceReportCached = boot ? preferences.getString("device_report", "") : "";
         pageIndex = preferences.getInt("page", 0);
+        String savedSource = preferences.getString("payload_source", "BODO121");
+        Compatibility.setExploitSource("SARABPAL_DEV".equals(savedSource)
+                ? Compatibility.ExploitSource.SARABPAL_DEV
+                : Compatibility.ExploitSource.BODO121);
         String savedRunLog = preferences.getString("run_log", "");
         if (!savedRunLog.isEmpty()) runLog.append(savedRunLog);
         String feedJson = preferences.getString("feed_json", "");
@@ -668,6 +674,24 @@ public class MainActivity extends Activity {
 
     private void buildSettings() {
         LinearLayout settings = card(pages[2], "FEED SETTINGS");
+        text(settings, "Payload source repository", 14, muted, false);
+        LinearLayout sourceRow = row();
+        sourceRow.setGravity(Gravity.CENTER_VERTICAL);
+        Button bodoBtn = makeButton("Bodo121", false);
+        bodoBtn.setTextSize(12);
+        bodoBtn.setOnClickListener(v -> selectPayloadSource(Compatibility.ExploitSource.BODO121, FEED));
+        actions.add(bodoBtn);
+        sourceRow.addView(bodoBtn, new LinearLayout.LayoutParams(0, dp(44), 1));
+        Button sarabBtn = makeButton("sarabpal-dev", false);
+        sarabBtn.setTextSize(12);
+        sarabBtn.setOnClickListener(v -> selectPayloadSource(
+                Compatibility.ExploitSource.SARABPAL_DEV,
+                "https://raw.githubusercontent.com/sarabpal-dev/IonStack-S22U/main/support/targets-v3.json"));
+        actions.add(sarabBtn);
+        LinearLayout.LayoutParams sarabParams = new LinearLayout.LayoutParams(0, dp(44), 1);
+        sarabParams.leftMargin = dp(8);
+        sourceRow.addView(sarabBtn, sarabParams);
+        settings.addView(sourceRow, spaced());
         text(settings, "Targets feed URL", 17, ink, true);
         feedInput = new EditText(this);
         feedInput.setText(preferences.getString("feed_url", FEED));
@@ -791,6 +815,22 @@ public class MainActivity extends Activity {
         TextView identity = text(about, "net.skyexplorewt.rootmys22", 13, muted, false);
         identity.setTextIsSelectable(true);
         text(about, "System light/dark theme • Android 9+\nDownloads stay local until staged. Root is volatile: reboot clears it.", 14, muted, false);
+    }
+
+    private void selectPayloadSource(Compatibility.ExploitSource source, String defaultFeedUrl) {
+        if (busy) {
+            Toast.makeText(this, "Wait for the current action to finish", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Compatibility.setExploitSource(source);
+        if (feedInput != null) feedInput.setText(defaultFeedUrl);
+        preferences.edit()
+                .putString("payload_source", source.name())
+                .putString("feed_url", defaultFeedUrl)
+                .apply();
+        resetFeed();
+        log("Payload source switched to " + source.repo);
+        Toast.makeText(this, "Source: " + source.repo, Toast.LENGTH_SHORT).show();
     }
 
     private void resetFeed() {
@@ -1081,7 +1121,57 @@ public class MainActivity extends Activity {
                 rediscover(true);
             } catch (Exception ignored) {
             }
+            prefetchLightweightAssetsQuietly();
         });
+    }
+
+    /**
+     * Silently caches/updates lightweight artifacts (feed metadata, payload, helper, and LKM)
+     * in the background on startup without prefetching the Manager APK. Never fails if offline.
+     */
+    private void prefetchLightweightAssetsQuietly() {
+        try {
+            if (!feedReady()) {
+                String url = preferences.getString("feed_url", FEED);
+                String feedText = Network.text(url);
+                JSONObject raw = new JSONObject(feedText);
+                JSONObject feed = raw.has("manifest") && raw.has("signature")
+                        ? SignedManifest.verified(feedText) : raw;
+                if (feed.optInt("schemaVersion", 3) == 3) {
+                    String saved = preferences.getString("selected_payload", Compatibility.TARGET);
+                    restorePayloads(feed, saved);
+                    if (selected != null) {
+                        final Payload chosen = selected;
+                        preferences.edit()
+                                .putString("selected_payload", chosen.id)
+                                .putString("feed_json", feed.toString())
+                                .apply();
+                        post(this::updateFlow);
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+            // Offline or feed unreachable: keep existing cached feed/payload state
+        }
+        try {
+            Payload p = selected;
+            if (p != null) {
+                PayloadCache.obtain(getFilesDir(), p.id, p.url, p.size, p.sha, null);
+                if (!p.helperUrl.isEmpty()) {
+                    PayloadCache.obtain(getFilesDir(), p.id + "-helper",
+                            p.helperUrl, p.helperSize, p.helperSha, null);
+                }
+                savePayloadVerified(p, true);
+                post(this::updateFlow);
+            }
+        } catch (Exception ignored) {
+            // Offline: verifiedPayloadMatches already reflects local cache
+        }
+        try {
+            KernelSetup.ensureCachedModule(getFilesDir(), null);
+        } catch (Exception ignored) {
+            // Offline: KernelSetup falls back to cached LKM when needed
+        }
     }
 
     private void rediscover() throws Exception {
@@ -1610,7 +1700,7 @@ public class MainActivity extends Activity {
                 log("[KSU] " + message + "\n[SU]\n" + su.diagnostic());
                 if (!KernelSetup.isManagerInstalled(getPackageManager())) showSheet("KernelSU Manager missing",
                         "KernelSU LKM is loaded, but the matching KernelSU-Next Manager APK is not installed yet.",
-                        "Download & Install Manager", () -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(KernelSetup.MANAGER_URL))),
+                        "Download & Install Manager", this::installManager,
                         "Later", this::updateFlow);
                 else if (!ksuWorking) showSheet("KernelSU permission needed",
                         "KernelSU is loaded successfully, but Root-My-S22 has not been granted root permission yet.",
@@ -1683,10 +1773,57 @@ public class MainActivity extends Activity {
                 try { startActivity(intent); return; } catch (ActivityNotFoundException ignored) { }
             }
         }
-        showSheet("Manager not found", "Install your matching KernelSU-Next Manager APK first, "
-                + "then return here.",
-                "Download & Install Manager", () -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(KernelSetup.MANAGER_URL))),
+        showSheet("Manager not found", "Install the matching KernelSU-Next Manager APK now?",
+                "Download & Install Manager", this::installManager,
                 "Later", null);
+    }
+
+    private void installManager() {
+        if (!AppUpdate.canRequestPackageInstalls(this)) {
+            refreshInstallPermission();
+            showSheet("Allow app installs",
+                    "Enable 'Allow from this source' so Root My S22 can open the Android package installer for KernelSU-Next Manager.",
+                    "Open setting", () -> AppUpdate.openInstallPermission(MainActivity.this),
+                    "Browser download", () -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(KernelSetup.MANAGER_URL))));
+            return;
+        }
+        job("Downloading KernelSU-Next Manager…", () -> {
+            File dir = new File(getCacheDir(), "updates");
+            if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Unable to create updates cache");
+            File part = new File(dir, "ksun-manager.apk.part");
+            File target = new File(dir, "ksun-manager.apk");
+            final int[] last = {-1};
+            try {
+                Network.download(KernelSetup.MANAGER_URL, part, (read, total) -> {
+                    int percent = total > 0 ? (int) (read * 100 / total) : -1;
+                    if (percent == last[0]) return;
+                    last[0] = percent;
+                    post(() -> updateProgress(read, total,
+                            "Downloading Manager • " + (total > 0 ? percent + "%" : read + " bytes")));
+                });
+                if (!KernelSetup.MANAGER_SHA.isEmpty()) {
+                    PayloadStore.verify(part, KernelSetup.MANAGER_SIZE, KernelSetup.MANAGER_SHA);
+                }
+                if (target.exists() && !target.delete())
+                    throw new IOException("Cannot replace staged Manager APK");
+                if (!part.renameTo(target))
+                    throw new IOException("Cannot stage Manager APK");
+                if (!target.setReadable(true, false))
+                    throw new IOException("Cannot expose Manager APK to installer");
+            } finally {
+                part.delete();
+            }
+            post(() -> {
+                status.setText("Launching KernelSU-Next Manager installer…");
+                saveStatus("Launching KernelSU-Next Manager installer…");
+                log("KernelSU-Next Manager downloaded and verified; opening package installer.");
+                try {
+                    AppUpdate.install(MainActivity.this, target);
+                } catch (Exception e) {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(KernelSetup.MANAGER_URL)));
+                }
+            });
+        });
     }
 
     private void runExploit() {

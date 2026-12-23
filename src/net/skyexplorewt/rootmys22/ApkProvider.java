@@ -17,14 +17,16 @@ public class ApkProvider extends ContentProvider {
     static final String AUTHORITY_SUFFIX = ".updates";
     private static final int CODE_APK = 1;
     private static final int CODE_DIAGNOSTICS = 2;
+    private static final int CODE_MANAGER_APK = 3;
     private final UriMatcher matcher = new UriMatcher(UriMatcher.NO_MATCH);
 
     static Uri uriFor(Context context, File apk) {
-        if (!apk.getParentFile().getName().equals("updates"))
+        if (!apk.getParentFile().getName().equals("updates")
+                || (!"update.apk".equals(apk.getName()) && !"ksun-manager.apk".equals(apk.getName())))
             throw new SecurityException("Only staged updates are shared");
         return new Uri.Builder().scheme("content")
                 .authority(context.getPackageName() + AUTHORITY_SUFFIX)
-                .appendPath("update.apk").build();
+                .appendPath(apk.getName()).build();
     }
 
     static Uri diagnosticsUri(Context context, File file) {
@@ -37,8 +39,9 @@ public class ApkProvider extends ContentProvider {
     }
 
     static File fileFor(Context context, Uri uri) throws FileNotFoundException {
-        if (!"update.apk".equals(uri.getLastPathSegment())) throw new FileNotFoundException();
-        File file = new File(new File(context.getCacheDir(), "updates"), "update.apk");
+        String seg = uri.getLastPathSegment();
+        if (!"update.apk".equals(seg) && !"ksun-manager.apk".equals(seg)) throw new FileNotFoundException();
+        File file = new File(new File(context.getCacheDir(), "updates"), seg);
         if (!file.isFile()) throw new FileNotFoundException();
         return file;
     }
@@ -52,24 +55,27 @@ public class ApkProvider extends ContentProvider {
 
     @Override public boolean onCreate() {
         matcher.addURI(getContext().getPackageName() + AUTHORITY_SUFFIX, "update.apk", CODE_APK);
+        matcher.addURI(getContext().getPackageName() + AUTHORITY_SUFFIX, "ksun-manager.apk", CODE_MANAGER_APK);
         matcher.addURI(getContext().getPackageName() + AUTHORITY_SUFFIX, "diagnostics.txt", CODE_DIAGNOSTICS);
         return true;
     }
 
     @Override public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
         if (!"r".equals(mode)) throw new FileNotFoundException();
-        if (matcher.match(uri) == CODE_APK)
+        int code = matcher.match(uri);
+        if (code == CODE_APK || code == CODE_MANAGER_APK)
             return ParcelFileDescriptor.open(fileFor(getContext(), uri), ParcelFileDescriptor.MODE_READ_ONLY);
-        if (matcher.match(uri) == CODE_DIAGNOSTICS)
+        if (code == CODE_DIAGNOSTICS)
             return ParcelFileDescriptor.open(diagnosticsFileFor(getContext(), uri), ParcelFileDescriptor.MODE_READ_ONLY);
         throw new FileNotFoundException();
     }
 
     @Override public Cursor query(Uri uri, String[] projection, String selection,
                                   String[] selectionArgs, String sortOrder) {
-        if (matcher.match(uri) != CODE_APK && matcher.match(uri) != CODE_DIAGNOSTICS) return null;
+        int code = matcher.match(uri);
+        if (code != CODE_APK && code != CODE_MANAGER_APK && code != CODE_DIAGNOSTICS) return null;
         try {
-            File file = matcher.match(uri) == CODE_APK
+            File file = (code == CODE_APK || code == CODE_MANAGER_APK)
                     ? fileFor(getContext(), uri) : diagnosticsFileFor(getContext(), uri);
             MatrixCursor cursor = new MatrixCursor(
                     new String[]{"_display_name", "_size"}, 1);
@@ -81,8 +87,9 @@ public class ApkProvider extends ContentProvider {
     }
 
     @Override public String getType(Uri uri) {
-        if (matcher.match(uri) == CODE_APK) return "application/vnd.android.package-archive";
-        if (matcher.match(uri) == CODE_DIAGNOSTICS) return "text/plain";
+        int code = matcher.match(uri);
+        if (code == CODE_APK || code == CODE_MANAGER_APK) return "application/vnd.android.package-archive";
+        if (code == CODE_DIAGNOSTICS) return "text/plain";
         return null;
     }
 

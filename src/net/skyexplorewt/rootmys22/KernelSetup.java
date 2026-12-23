@@ -2,14 +2,16 @@ package net.skyexplorewt.rootmys22;
 
 import java.io.*;
 
-/** Exact v5.0 module, helper-first loading; explicit post-condition verification. */
+/** Verified LKM setup with persistent offline cache and helper-first loading. */
 final class KernelSetup {
     static final String RELEASE = "5.10.237-android12-9-31999025-abS901BXXSNGZD7";
     static final String URL = "https://github.com/SkyExploreWasTaken/KernelSU-Next-S22/releases/download/v3.4.2-r0s/kernelsu-v3.4.2-r0s-S901BXXSNGZD7-kdp.ko";
-    static final String SHA = "0b3f0e741ecf9ef1dc6c9e39a63452e4952c649cc891b9fbb5ccb1317993fa6c";
-    static final long SIZE = 439552;
+    static final String SHA = "928ec7cab854ab24b752be92fba3dc1bf7ae5612e51bc72d4adce33d231ace54";
+    static final long SIZE = 557424L;
     static final String MANAGER_PKG = "com.rifsxd.ksunext";
     static final String MANAGER_URL = "https://github.com/SkyExploreWasTaken/KernelSU-Next-S22/releases/download/v3.4.2-r0s/KernelSU_Next_v3.4.2-r0s-arm64-release.apk";
+    static final String MANAGER_SHA = "ee680d107c2a68704e32e5a2565b2ab12685a7594e08c431158e0f099072c3cf";
+    static final long MANAGER_SIZE = 7511001L;
     static final String DEVICE_MODULE = "/data/local/tmp/kernelsu.ko";
     static final String PROBE = "if [ -d /sys/module/kernelsu ]; then echo S22_KSU_PRESENT; "
             + "elif [ -r /proc/modules ]; then "
@@ -17,37 +19,44 @@ final class KernelSetup {
             + "elif [ -r /sys/module ]; then echo S22_KSU_ABSENT; else echo S22_KSU_UNKNOWN; fi";
     interface Log { void line(String line); }
 
-    static File cachedModule(File cacheDir) {
-        return new File(cacheDir, "kernelsu-v3.4.2-r0s-S901BXXSNGZD7-kdp.ko");
+    private static File persistentDir(File dir) {
+        if (dir != null && "cache".equals(dir.getName()) && dir.getParentFile() != null) {
+            File files = new File(dir.getParentFile(), "files");
+            if (files.isDirectory() || files.mkdirs()) return files;
+        }
+        return dir;
+    }
+
+    static File cachedModule(File dir) {
+        return new File(persistentDir(dir), "kernelsu-v3.4.2-r0s-S901BXXSNGZD7-kdp.ko");
     }
 
     /**
-     * Fetches the LKM into cacheDir if online, or falls back to the verified cached copy
-     * when the network is unavailable. Does NOT prefetch the Manager APK.
+     * Uses the verified persistent cached LKM immediately if already present and matching SIZE + SHA
+     * (100% offline-capable), or downloads and atomically caches it when missing/outdated.
+     * Does NOT prefetch the Manager APK.
      */
-    static File ensureCachedModule(File cacheDir, Log log) throws Exception {
-        File cached = cachedModule(cacheDir);
-        File tmp = File.createTempFile("kernelsu-", ".ko.tmp", cacheDir);
+    static File ensureCachedModule(File dir, Log log) throws Exception {
+        File storeDir = persistentDir(dir);
+        File cached = new File(storeDir, "kernelsu-v3.4.2-r0s-S901BXXSNGZD7-kdp.ko");
+        if (cached.isFile()) {
+            try {
+                PayloadStore.verify(cached, SIZE, SHA);
+                if (log != null) log.line("[KSU] Using verified cached LKM");
+                return cached;
+            } catch (Exception stale) {
+                cached.delete();
+            }
+        }
+        File tmp = new File(storeDir, "kernelsu.ko.part");
         try {
             Network.download(URL, tmp, null);
             PayloadStore.verify(tmp, SIZE, SHA);
-            if (!tmp.renameTo(cached)) {
-                throw new IOException("Failed to move downloaded LKM into cache");
-            }
-            if (log != null) log.line("[KSU] Updated cached LKM from release");
+            PayloadStore.replace(tmp, cached);
+            if (log != null) log.line("[KSU] Downloaded and cached LKM from release");
             return cached;
-        } catch (Exception netErr) {
+        } finally {
             tmp.delete();
-            if (cached.exists()) {
-                try {
-                    PayloadStore.verify(cached, SIZE, SHA);
-                    if (log != null) log.line("[KSU] Network unavailable; using cached LKM");
-                    return cached;
-                } catch (Exception verifyErr) {
-                    cached.delete();
-                }
-            }
-            throw netErr;
         }
     }
 
@@ -93,26 +102,23 @@ final class KernelSetup {
                 if (!"SM-S901B".equals(model) || !RELEASE.equals(release))
                     throw new IOException("Unsupported KernelSU target: " + model + " / " + release);
                 File module = ensureCachedModule(scratch, log);
-                try {
-                    PayloadStore.verify(module, SIZE, SHA);
-                    String staged = DEVICE_MODULE + ".s22-stage";
-                    if (transport instanceof Shell.Su)
-                        transport.run("set -e; cp " + Shell.quote(module.getAbsolutePath()) + " " + Shell.quote(staged)
-                                + "; chmod 644 " + Shell.quote(staged), scratch);
-                    else transport.writeFile(module, staged, "644");
-                    transport.run("set -e; actual=$(sha256sum " + Shell.quote(staged) + "); [ \"${actual%% *}\" = '"
-                            + SHA + "' ]; mv -f " + Shell.quote(staged) + " " + Shell.quote(DEVICE_MODULE), scratch);
-                    // Recheck after download/staging to avoid a concurrent duplicate load.
-                    if (probe() == KernelSuController.Presence.PRESENT)
-                        return new CommandResult(0, "", "", false, null);
-                    String command = "insmod " + Shell.quote(DEVICE_MODULE);
-                    if (helper != null && !helper.isEmpty()) command = Shell.quote(helper) + " -c " + Shell.quote(command);
-                    log.line("[KSU] Running insmod via " + (helper == null ? transport.name() : "v5.0 helper"));
-                    CommandResult r = transport.execute(command, scratch, 30000);
-                    log.line("[KSU] " + r.diagnostic());
-                    if (r.stdout.isEmpty()) log.line("[KSU] Empty stdout is normal; verifying module state");
-                    return r;
-                } finally { /* keep verified LKM cached for offline fallback */ }
+                PayloadStore.verify(module, SIZE, SHA);
+                String staged = DEVICE_MODULE + ".s22-stage";
+                if (transport instanceof Shell.Su)
+                    transport.run("set -e; cp " + Shell.quote(module.getAbsolutePath()) + " " + Shell.quote(staged)
+                            + "; chmod 644 " + Shell.quote(staged), scratch);
+                else transport.writeFile(module, staged, "644");
+                transport.run("set -e; actual=$(sha256sum " + Shell.quote(staged) + "); [ \"${actual%% *}\" = '"
+                        + SHA + "' ]; mv -f " + Shell.quote(staged) + " " + Shell.quote(DEVICE_MODULE), scratch);
+                if (probe() == KernelSuController.Presence.PRESENT)
+                    return new CommandResult(0, "", "", false, null);
+                String command = "insmod " + Shell.quote(DEVICE_MODULE);
+                if (helper != null && !helper.isEmpty()) command = Shell.quote(helper) + " -c " + Shell.quote(command);
+                log.line("[KSU] Running insmod via " + (helper == null ? transport.name() : "root helper"));
+                CommandResult r = transport.execute(command, scratch, 30000);
+                log.line("[KSU] " + r.diagnostic());
+                if (r.stdout.isEmpty()) log.line("[KSU] Empty stdout is normal; verifying module state");
+                return r;
             }
         });
     }

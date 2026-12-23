@@ -15,25 +15,7 @@ name: Release Build
 # Missing signing secrets fail the workflow before publication.
 
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
-    inputs:
-      tag_name:
-        description: Release tag to publish (blank = v<manifest versionName>)
-        required: false
-        type: string
-
-permissions:
-  contents: write
-
-env:
-  RELEASE_CERT_SHA256: 6ba56772f7e69a226a983f8d06849602caae2c3d58a22717b35ccc6ff39712b7
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   build:
