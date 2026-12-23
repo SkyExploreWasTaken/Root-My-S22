@@ -8,7 +8,7 @@ final class KernelSetup {
     static final String URL = "https://github.com/SkyExploreWasTaken/KernelSU-Next-S22/releases/download/v3.4.2-r0s/kernelsu-v3.4.2-r0s-S901BXXSNGZD7-kdp.ko";
     static final String SHA = "928ec7cab854ab24b752be92fba3dc1bf7ae5612e51bc72d4adce33d231ace54";
     static final long SIZE = 557424L;
-    static final String MANAGER_PKG = "com.rifsxd.ksunext";
+    static final String MANAGER_PKG = "net.skyexplorewt.ksunext";
     static final String MANAGER_URL = "https://github.com/SkyExploreWasTaken/KernelSU-Next-S22/releases/download/v3.4.2-r0s/KernelSU_Next_v3.4.2-r0s-arm64-release.apk";
     static final String MANAGER_SHA = "ee680d107c2a68704e32e5a2565b2ab12685a7594e08c431158e0f099072c3cf";
     static final long MANAGER_SIZE = 7511001L;

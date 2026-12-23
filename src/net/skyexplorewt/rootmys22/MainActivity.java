@@ -27,7 +27,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 public class MainActivity extends Activity {
     private static final String FEED = "https://raw.githubusercontent.com/Bodo121/IONSTACK-S22/main/support/targets-v3.json";
-    private static final String[] MANAGERS = {"com.rifsxd.ksunext", "me.weishu.kernelsu", "me.tongfei.kerneldebug"};
+    private static final String[] MANAGERS = {"net.skyexplorewt.ksunext", "com.rifsxd.ksunext", "me.weishu.kernelsu", "me.tongfei.kerneldebug"};
     private static final long ROOT_PENDING_STALE_MS = 20L * 60L * 1000L;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Handler ui = new Handler(Looper.getMainLooper());
