@@ -6,8 +6,8 @@ import java.io.*;
 final class KernelSetup {
     static final String RELEASE = "5.10.237-android12-9-31999025-abS901BXXSNGZD7";
     static final String URL = "https://github.com/SkyExploreWasTaken/KernelSU-Next-S22/releases/download/v3.4.2-r0s/kernelsu-v3.4.2-r0s-S901BXXSNGZD7-kdp.ko";
-    static final String SHA = "69bbf29f88093321dfba788b6dc322e845286b97d247593dd7e5d27949f2e124";
-    static final long SIZE = 754064;
+    static final String SHA = "a9f18c25fedf7913ce246422e42b493a6f598cb90ed33435ed30e5bc98542bed";
+    static final long SIZE = 420464;
     static final String MANAGER_PKG = "com.rifsxd.ksunext";
     static final String MANAGER_URL = "https://github.com/SkyExploreWasTaken/KernelSU-Next-S22/releases/download/v3.4.2-r0s/KernelSU_Next_v3.4.2-r0s-arm64-release.apk";
     static final String DEVICE_MODULE = "/data/local/tmp/kernelsu.ko";
