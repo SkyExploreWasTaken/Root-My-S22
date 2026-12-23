@@ -1732,6 +1732,14 @@ public class MainActivity extends Activity {
         for (String id : MANAGERS) {
             Intent intent = getPackageManager().getLaunchIntentForPackage(id);
             if (intent != null) {
+                if (KernelSetup.OLD_MANAGER_PKG.equals(id) && !KernelSetup.isManagerInstalled(getPackageManager())) {
+                    showSheet("Old Manager detected",
+                            "The old com.rifsxd.ksunext Manager is still installed. Uninstall it first so the new net.skyexplorewt.ksunext Manager works cleanly.",
+                            "Uninstall old Manager",
+                            () -> startActivity(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + KernelSetup.OLD_MANAGER_PKG))),
+                            "Install new Manager", this::installManager);
+                    return;
+                }
                 try { startActivity(intent); return; } catch (ActivityNotFoundException ignored) { }
             }
         }
@@ -1750,6 +1758,7 @@ public class MainActivity extends Activity {
             return;
         }
         job("Downloading KernelSU-Next Manager…", () -> {
+            KernelSetup.refreshManifest(line -> post(() -> log(line)));
             File dir = new File(getCacheDir(), "updates");
             if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Unable to create updates cache");
             File part = new File(dir, "ksun-manager.apk.part");
