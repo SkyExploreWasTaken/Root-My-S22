@@ -264,10 +264,6 @@ public class MainActivity extends Activity {
         deviceSupportedCached = boot && preferences.getBoolean("device_supported", false);
         deviceReportCached = boot ? preferences.getString("device_report", "") : "";
         pageIndex = preferences.getInt("page", 0);
-        String savedSource = preferences.getString("payload_source", "BODO121");
-        Compatibility.setExploitSource("SARABPAL_DEV".equals(savedSource)
-                ? Compatibility.ExploitSource.SARABPAL_DEV
-                : Compatibility.ExploitSource.BODO121);
         String savedRunLog = preferences.getString("run_log", "");
         if (!savedRunLog.isEmpty()) runLog.append(savedRunLog);
         String feedJson = preferences.getString("feed_json", "");
@@ -674,24 +670,6 @@ public class MainActivity extends Activity {
 
     private void buildSettings() {
         LinearLayout settings = card(pages[2], "FEED SETTINGS");
-        text(settings, "Payload source repository", 14, muted, false);
-        LinearLayout sourceRow = row();
-        sourceRow.setGravity(Gravity.CENTER_VERTICAL);
-        Button bodoBtn = makeButton("Bodo121", false);
-        bodoBtn.setTextSize(12);
-        bodoBtn.setOnClickListener(v -> selectPayloadSource(Compatibility.ExploitSource.BODO121, FEED));
-        actions.add(bodoBtn);
-        sourceRow.addView(bodoBtn, new LinearLayout.LayoutParams(0, dp(44), 1));
-        Button sarabBtn = makeButton("sarabpal-dev", false);
-        sarabBtn.setTextSize(12);
-        sarabBtn.setOnClickListener(v -> selectPayloadSource(
-                Compatibility.ExploitSource.SARABPAL_DEV,
-                "https://raw.githubusercontent.com/sarabpal-dev/IonStack-S22U/main/support/targets-v3.json"));
-        actions.add(sarabBtn);
-        LinearLayout.LayoutParams sarabParams = new LinearLayout.LayoutParams(0, dp(44), 1);
-        sarabParams.leftMargin = dp(8);
-        sourceRow.addView(sarabBtn, sarabParams);
-        settings.addView(sourceRow, spaced());
         text(settings, "Targets feed URL", 17, ink, true);
         feedInput = new EditText(this);
         feedInput.setText(preferences.getString("feed_url", FEED));
@@ -815,22 +793,6 @@ public class MainActivity extends Activity {
         TextView identity = text(about, "net.skyexplorewt.rootmys22", 13, muted, false);
         identity.setTextIsSelectable(true);
         text(about, "System light/dark theme • Android 9+\nDownloads stay local until staged. Root is volatile: reboot clears it.", 14, muted, false);
-    }
-
-    private void selectPayloadSource(Compatibility.ExploitSource source, String defaultFeedUrl) {
-        if (busy) {
-            Toast.makeText(this, "Wait for the current action to finish", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        Compatibility.setExploitSource(source);
-        if (feedInput != null) feedInput.setText(defaultFeedUrl);
-        preferences.edit()
-                .putString("payload_source", source.name())
-                .putString("feed_url", defaultFeedUrl)
-                .apply();
-        resetFeed();
-        log("Payload source switched to " + source.repo);
-        Toast.makeText(this, "Source: " + source.repo, Toast.LENGTH_SHORT).show();
     }
 
     private void resetFeed() {
